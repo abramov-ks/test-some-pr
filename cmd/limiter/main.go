@@ -9,6 +9,8 @@ import (
 	"golang.org/x/time/rate"
 )
 
+const H_PORT string = ":8088"
+
 func ipKey(r *http.Request) string {
 	// Простая логика: X-Forwarded-For или RemoteAddr (парсинг)
 	if ip := r.Header.Get("X-Real-IP"); ip != "" {
@@ -36,5 +38,9 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 
-	http.ListenAndServe(":8089", m.Middleware(mux, ipKey, ratePerSec, burst, false))
+	mux.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Some test"))
+	})
+
+	http.ListenAndServe(H_PORT, m.Middleware(mux, ipKey, ratePerSec, burst, false))
 }
